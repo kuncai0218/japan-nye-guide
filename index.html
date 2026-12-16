@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本跨年旅行指南</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f376b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日本跨年">
+<link rel="preload" href="data.json" as="fetch" crossorigin>
+
+<meta name="claude:search" content="一份大阪、京都、东京和镰仓、富士山的冬季跨年旅行指南。可以按城市和优先级浏览景点详情、逐日营业时间、门票与拍照机位，比较两条五日路线，查看跨年活动、美食和购物安排。白底、朱红与靛蓝配色，首页是一张标出路线的日本地图，类似旅行杂志和攻略手册。">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1422);--ink:light-dark(#17181c,#eef0f6);--mut:light-dark(#5b606c,#a6adbf);
+--line:light-dark(#e7e4df,#263049);--soft:light-dark(#f4f4f6,#151d31);--card:light-dark(#ffffff,#141b2d);
+--red:light-dark(#c4321d,#ff6b4f);--redbg:light-dark(#fbe9e5,#3a1c18);--ind:light-dark(#1f376b,#9db4ee);--indbg:light-dark(#e8edf8,#1a2645);
+--ok:light-dark(#1d7a46,#5fd08f);--okbg:light-dark(#e4f4ea,#14301f);--warn:light-dark(#9a6200,#f2b84b);--warnbg:light-dark(#fbf1dc,#33280f);
+--sea:light-dark(#dfe8f3,#18233d);--land:light-dark(#ffffff,#25304a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:900}
+h3{font-size:21px;font-weight:700}
+a{color:var(--ind)}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto;padding:10px max(4vw,16px)}
+.brand{font:900 19px/1 "Noto Serif SC",serif;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.scroll a{flex:none;text-decoration:none;color:var(--mut);padding:10px 12px;border-radius:8px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav.scroll a.on{color:var(--red);background:var(--redbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.tier{font-weight:700;color:#fff;background:var(--red)}.tier.A{background:var(--ind)}.tier.B{background:var(--mut)}
+.st{font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap;font-weight:500}
+.st.open{background:var(--okbg);color:var(--ok)}.st.closed{background:var(--redbg);color:var(--red)}.st.part{background:var(--warnbg);color:var(--warn)}.st.unk{background:var(--soft);color:var(--mut)}
+/* hero */
+.hero{background:var(--ind);color:#fff}
+:root[data-theme=dark] .hero{background:#16244a}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center}
+.hero h1{color:#fff;font-size:clamp(30px,3.4vw,48px);word-break:keep-all}
+.hero p{color:#dfe6f7;max-width:34em}
+.keys{display:grid;gap:10px;margin-top:20px}
+.key{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.key b{display:block;color:#fff}.key span{color:#cfd8ee;font-size:15px}
+.key .n{font:900 22px/1 "Noto Serif SC",serif;color:#ffb9a8}
+.mapbox{background:#dfe8f3;border-radius:14px;overflow:hidden;position:relative}
+:root[data-theme=dark] .mapbox{background:#0f1830}
+.mapbox svg{width:100%;height:auto;display:block}
+.mapctl{display:flex;gap:8px;position:absolute;left:12px;top:12px;flex-wrap:wrap}
+.mapctl button{background:#fff;color:#17181c;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mapctl button.on{background:var(--red);color:#fff}
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;position:relative}
+.card:hover{border-color:var(--mut)}
+.card .ph{aspect-ratio:3/2;background:var(--soft);overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:14px 16px 16px;display:grid;gap:7px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card h3{font-size:19px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.fav{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.fav.on{background:var(--red)}
+.noimg{display:grid;place-items:center;height:100%;font:900 30px "Noto Serif SC",serif;color:var(--mut);background:linear-gradient(135deg,var(--soft),var(--indbg))}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:18px 0}
+.bar label{font-weight:700;font-size:15px}
+input[type=search]{font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:min(320px,100%)}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.region{position:relative;border-radius:12px;overflow:hidden;min-height:200px;display:flex;align-items:flex-end;color:#fff;text-decoration:none;background:#223}
+.region img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.region div{position:relative;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.72));width:100%}
+.region h3{color:#fff}.region span{font-size:14px;color:#e8e8e8}
+/* detail */
+.dhero{position:relative;background:#111;max-height:62vh;overflow:hidden}
+.dhero img{width:100%;max-height:62vh;object-fit:cover}
+.credit{position:absolute;right:8px;bottom:6px;font-size:12px;color:#eee;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:4px}
+.credit a{color:#fff}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(20px,4vw,48px);align-items:start}
+.prose p{margin:0 0 1em}
+.prose h3{margin:28px 0 10px}
+.prose ul{padding-left:1.2em;margin:0}.prose li{margin:6px 0}
+.side{display:grid;gap:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.box h4{margin:0 0 10px;font-size:16px}
+.hrs{display:grid;gap:8px}
+.hr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;font-size:15px;align-items:start}
+.hr .d{font-weight:700}
+.hr.sel{background:var(--soft);border-radius:8px;padding:4px 6px;margin:0 -6px}
+.lede{font-size:19px;color:var(--mut);margin:10px 0 0}
+.links{display:flex;flex-direction:column;gap:6px}
+.links a{word-break:break-word}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}
+/* route */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.rsum{border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;background:var(--card);text-align:left}
+.rsum.on{border-color:var(--red)}
+.rsum b{font:900 22px "Noto Serif SC",serif;display:block;margin-bottom:6px}
+.day{margin-top:34px}
+.dayh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.dayh .dt{font:900 30px/1 "Noto Serif SC",serif;color:var(--red)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl .t{font-weight:700;font-variant-numeric:tabular-nums}
+.tl .k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mut)}
+.tl .k.spot{background:var(--red)}.tl .k.food{background:var(--warn)}.tl .k.move{background:var(--ind)}.tl .k.event{background:#8a3fb8}
+.tl .w{font-weight:700}
+.tl .n{color:var(--mut);font-size:15px;margin-top:2px}
+.tl .x{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tl a.lk{font-size:14px}
+.alert{background:var(--redbg);color:var(--red);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:6px}
+.callout{background:var(--indbg);border-radius:12px;padding:18px 20px}
+.callout.r{background:var(--redbg)}
+/* food & lists */
+.list{display:grid;gap:12px}
+details.item{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+details.item summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px}
+details.item summary::-webkit-details-marker{display:none}
+details.item .in{padding:0 16px 16px;display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.spec .card .ph{aspect-ratio:4/3}
+.ev{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);display:grid;gap:8px}
+.ev h3{font-size:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.phr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.phr div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.phr b{display:block;font-size:18px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+#load{padding:60px 16px;text-align:center;color:var(--mut)}
+@media(max-width:860px){.hero .wrap,.dgrid,.rhead{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{font-weight:700;color:var(--ink)}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="#home"><i></i><span>日本跨年旅行指南</span></a>
+<nav class="scroll" id="nav">
+<a href="#home">总览</a><a href="#spots">景点</a><a href="#route">路线</a><a href="#countdown">跨年</a><a href="#food">美食</a><a href="#shop">购物</a><a href="#tips">实用</a>
+</nav></div></header>
+<main id="app"><div id="load">正在加载指南数据<span id="prog"></span>…</div></main>
+<footer class="band"><div class="wrap">
+<p>营业时间、票价和活动安排按 2026 年 12 月中旬检索到的官方公告整理，每条附来源。新年期间临时调整很常见，出发前请再点来源链接确认。文中所有“元”都指人民币，按 <span id="ratefoot"></span> 换算，四舍五入，实际刷卡金额会略有差别。</p>
+<p>照片均为景点实景，来自 Wikimedia Commons 或 Unsplash 的开放授权图片，作者与许可标在每张图的右下角。</p>
+</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null;
+const S={region:'all',tier:'all',day:'12/31',q:'',fav:false,route:'B',foodRegion:'all',openOnly:false,shopRegion:'all',evRegion:'all'};
+let favs=[];
+try{favs=JSON.parse(localStorage.getItem('jp-favs')||'[]')}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('jp-state')||'{}');Object.assign(S,s,{q:''})}catch(e){}
+const save=()=>{try{localStorage.setItem('jp-favs',JSON.stringify(favs));localStorage.setItem('jp-state',JSON.stringify({region:S.region,tier:S.tier,day:S.day,route:S.route}))}catch(e){}};
+const WK={'12/30':'周三','12/31':'周四','1/1':'周五','1/2':'周六','1/3':'周日','1/4':'周一','1/5':'周二'};
+const yen=j=>{if(j==null||j==='')return'';const n=Number(j);if(!n)return'免费';return `${n.toLocaleString()} 日元（约 ${Math.round(n*D.meta.rate).toLocaleString()} 元）`};
+const stTxt={open:'营业',closed:'休息',part:'部分开放',unk:'待确认'};
+const st=(o,d)=>{const s=(o.status&&o.status[d])||'unk';return `<span class="st ${s}">${stTxt[s]}</span>`};
+const R=id=>D.regions.find(r=>r.id===id)||{name:id};
+const img=(o,cls)=>o.thumb?`<img src="${esc(o.thumb)}" alt="${esc(o.name)}" loading="lazy">`:`<div class="noimg">${esc((o.name||'').slice(0,2))}</div>`;
+const chipRow=(key,opts)=>`<div class="chips" role="group">${opts.map(([v,l])=>`<button class="chip${S[key]===v?' on':''}" data-k="${key}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+const dayChips=()=>chipRow('day',D.days.map(d=>[d,`${d} ${WK[d]}`]));
+const regionOpts=(all)=>[['all',all],...D.regions.map(r=>[r.id,r.name])];
+
+function home(){
+ const sTop=D.spots.filter(s=>s.tier==='S');
+ return `<section class="band hero"><div class="wrap">
+ <div><h1>大阪、京都、东京<br>跨年五日</h1>
+ <p>2026 年 12 月 31 日到 2027 年 1 月 4 日。三座城市加镰仓和富士山两个一日游，${D.spots.length} 个景点、${D.food.length} 家餐厅、${D.shopping.length} 处购物点，逐日核对新年营业。</p>
+ <div class="keys">${D.picks.map((k,i)=>`<div class="key"><div class="n">${i+1}</div><div><b>${esc(k.t)}</b><span>${esc(k.d)}</span></div></div>`).join('')}</div></div>
+ <div class="mapbox"><div class="mapctl">${D.routes.map(r=>`<button data-map="${r.id}" class="${S.route===r.id?'on':''}">${esc(r.short)}</button>`).join('')}</div>${mapSvg()}</div>
+ </div></section>
+ <section class="band"><div class="wrap"><h2>五个目的地</h2><p class="mut">点进去看该地区的全部景点。</p>
+ <div class="regions">${D.regions.map(r=>`<a class="region" href="#spots" data-reg="${r.id}">${r.thumb?`<img src="${esc(r.thumb)}" alt="" loading="lazy">`:''}<div><h3>${esc(r.name)}</h3><span>${esc(r.tag)} · ${D.spots.filter(s=>s.region===r.id).length} 个景点</span></div></a>`).join('')}</div></div></section>
+ <section class="band" style="background:var(--soft)"><div class="wrap"><h2>第一次去，这些是 S 级必去</h2><p class="mut">按外国游客到访率、日本特色和拍照价值综合评出。</p>
+ <div class="grid">${sTop.map(card).join('')}</div></div></section>`;
+}
+function mapSvg(){
+ const m=D.map, r=D.routes.find(x=>x.id===S.route)||D.routes[0];
+ const P=c=>m.pts[c];
+ const line=r.path.map(c=>P(c)).filter(Boolean).map(p=>p.join(',')).join(' ');
+ return `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="路线地图：${esc(r.name)}">
+ <path d="${m.d}" fill="var(--land)" stroke="light-dark(#9fb0c8,#3d4b6b)" stroke-width="1.2"/>
+ <polyline points="${line}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 0"/>
+ ${r.path.map((c,i)=>{if(i===0)return'';const a=P(r.path[i-1]),b=P(c);if(!a||!b)return'';const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;return `<circle cx="${mx}" cy="${my}" r="13" fill="var(--red)"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i}</text>`}).join('')}
+ ${Object.entries(m.labels).map(([k,l])=>{const p=P(k);return `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--ink)" stroke="var(--land)" stroke-width="3"/><text x="${p[0]+l.dx}" y="${p[1]+l.dy}" font-size="20" font-weight="700" fill="var(--ink)" text-anchor="${l.a||'start'}" paint-order="stroke" stroke="var(--land)" stroke-width="5">${esc(l.t)}</text>`}).join('')}
+ <text x="${m.w-16}" y="${m.h-16}" text-anchor="end" font-size="15" fill="var(--mut)">${esc(r.name)}</text></svg>`;
+}
+function card(s){
+ const on=favs.includes(s.id);
+ return `<a class="card" href="#spot-${esc(s.id)}"><div class="ph">${img(s)}</div>
+ <button class="fav${on?' on':''}" data-fav="${esc(s.id)}" aria-label="${on?'取消想去':'标记想去'}" aria-pressed="${on}">${on?'★':'☆'}</button>
+ <div class="bd"><div class="meta"><span class="tag tier ${s.tier}">${s.tier} 级</span><span class="tag">${esc(R(s.region).name)}</span>${st(s,S.day)}</div>
+ <h3>${esc(s.name)}</h3><p>${esc(s.lede)}</p><p class="small">${esc(s.duration||'')}${s.best_time?' · 最佳：'+esc(String(s.best_time).split(/[，。,]/)[0]):''}</p></div></a>`;
+}
+function spots(){
+ const q=S.q.trim().toLowerCase();
+ let L=D.spots.filter(s=>(S.region==='all'||s.region===S.region)&&(S.tier==='all'||s.tier===S.tier)&&(!S.fav||favs.includes(s.id))&&(!q||[s.name,s.name_ja,s.name_en,s.lede,s.area].join(' ').toLowerCase().includes(q)));
+ const ord={S:0,A:1,B:2};L.sort((a,b)=>ord[a.tier]-ord[b.tier]);
+ return `<section class="band"><div class="wrap"><h2>景点</h2>
+ <p class="mut">S 级是第一次来必去，A 级值得去，B 级有时间再去。点日期，卡片会显示那天开不开门。</p>
+ <div class="bar"><label>地区</label>${chipRow('region',regionOpts('全部'))}</div>
+ <div class="bar"><label>优先级</label>${chipRow('tier',[['all','全部'],['S','S 级'],['A','A 级'],['B','B 级']])}
+ <button class="chip${S.fav?' on':''}" id="favonly">只看想去（${favs.length}）</button></div>
+ <div class="bar"><label>看哪天营业</label>${dayChips()}</div>
+ <div class="bar"><input type="search" id="q" placeholder="搜索景点，如 清水寺、Shibuya" value="${esc(S.q)}" aria-label="搜索景点"></div>
+ <p class="mut small">共 ${L.length} 个</p>
+ <div class="grid">${L.map(card).join('')||'<p>没有符合条件的景点。</p>'}</div></div></section>`;
+}
+function hoursBox(o,title){
+ return `<div class="box"><h4>${title||'新年营业时间'}</h4><div class="hrs">${D.days.map(d=>`<div class="hr${d===S.day?' sel':''}"><span class="d">${d} ${WK[d]}</span><span>${st(o,d)} ${esc((o.hours||{})[d]||'未确认')}</span></div>`).join('')}</div>${o.hours_source?`<p class="small mut" style="margin:10px 0 0">来源：<a href="${esc(o.hours_source)}" target="_blank" rel="noopener">${esc(host(o.hours_source))}</a></p>`:''}</div>`;
+}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const linkList=L=>(L||[]).filter(x=>x&&x.url).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||host(x.url))}</a>`).join('');
+const ul=L=>L&&L.length?`<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+function spot(id){
+ const s=D.spots.find(x=>x.id===id);if(!s)return `<section class="band"><div class="wrap"><p>没有找到这个景点。</p><a href="#spots">返回景点</a></div></section>`;
+ const on=favs.includes(s.id);
+ const near=D.food.filter(f=>f.region===s.region&&f.near&&(f.near.includes(s.name)||(s.name_ja&&f.near.includes(s.name_ja))||(s.near_kw||[]).some(k=>f.near.includes(k))));
+ const paras=String(s.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
+ return `${s.img?`<div class="dhero"><img src="${esc(s.img)}" alt="${esc(s.name)}实景">${s.credit?`<span class="credit">${s.credit_url?`<a href="${esc(s.credit_url)}" target="_blank" rel="noopener">${esc(s.credit)}</a>`:esc(s.credit)}</span>`:''}</div>`:''}
+ <section class="band"><div class="wrap">
+ <a class="back" href="#spots">← 全部景点</a>
+ <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px"><span class="tag tier ${s.tier}">${s.tier} 级</span><span class="tag">${esc(R(s.region).name)} · ${esc(s.area||'')}</span><span class="tag">${esc(s.type||'')}</span></div>
+ <h1>${esc(s.name)}</h1><p class="mut" style="margin:6px 0 0">${esc(s.name_ja||'')}${s.name_en?' · '+esc(s.name_en):''}</p>
+ <p class="lede">${esc(s.lede)}</p>
+ <p><button class="chip${on?' on':''}" data-fav="${esc(s.id)}" aria-pressed="${on}">${on?'★ 已标记想去':'☆ 标记想去'}</button></p>
+ <div class="dgrid" style="margin-top:20px"><div class="prose">
+ ${s.popularity?`<div class="callout" style="margin-bottom:20px"><b>热门程度</b><br>${esc(s.popularity)}</div>`:''}
+ <h3 style="margin-top:0">介绍</h3>${paras}
+ ${s.highlights&&s.highlights.length?`<h3>看点</h3>${ul(s.highlights)}`:''}
+ ${s.route?`<h3>怎么逛</h3><p>${esc(s.route)}</p>`:''}
+ ${s.photo_spots&&s.photo_spots.length?`<h3>拍照机位</h3>${ul(s.photo_spots)}`:''}
+ ${s.photo_tips&&s.photo_tips.length?`<h3>拍照建议</h3>${ul(s.photo_tips)}`:''}
+ ${s.rules?`<h3>拍摄规定</h3><p>${esc(s.rules)}</p>`:''}
+ ${s.crowd?`<h3>人流提醒</h3><p>${esc(s.crowd)}</p>`:''}
+ ${s.gallery&&s.gallery.length?`<h3>更多实景</h3><div class="grid">${s.gallery.map(g=>`<figure style="margin:0"><img src="${esc(g.src)}" alt="${esc(s.name)}" loading="lazy" style="border-radius:10px;aspect-ratio:3/2;object-fit:cover;width:100%"><figcaption class="small mut">${esc(g.credit||'')}</figcaption></figure>`).join('')}</div>`:''}
+ ${near.length?`<h3>附近吃什么</h3><div class="list">${near.map(foodItem).join('')}</div>`:''}
+ </div><aside class="side">
+ ${hoursBox(s)}
+ <div class="box"><h4>门票</h4>${(s.ticket||[]).map(t=>`<div class="hr"><span class="d" style="font-weight:500">${esc(t.item)}</span><span>${t.jpy?yen(t.jpy):'免费'}</span></div>`).join('')||'<p class="small mut">未确认</p>'}
+ ${s.booking?`<p class="small" style="margin:12px 0 0"><b>预约：</b>${esc(s.booking)}</p>`:''}</div>
+ <div class="box"><h4>交通与时间</h4><dl class="kv"><dt>怎么去</dt><dd>${esc(s.access||'')}</dd><dt>建议停留</dt><dd>${esc(s.duration||'')}</dd><dt>最佳时段</dt><dd>${esc(s.best_time||'')}</dd></dl></div>
+ ${s.photo_refs&&s.photo_refs.length?`<div class="box"><h4>看看别人怎么拍</h4><div class="links">${linkList(s.photo_refs)}</div><p class="small mut" style="margin:8px 0 0">链接打开 Instagram 话题页或小红书搜索结果，人像姿势和机位可以参考那里。</p></div>`:''}
+ <div class="box"><h4>官方与来源</h4><div class="links">${linkList(s.refs)}</div></div>
+ </aside></div></div></section>`;
+}
+function foodItem(f){
+ return `<details class="item"><summary><div><b>${esc(f.name)}</b> <span class="mut small">${esc(f.name_ja||'')}</span><div class="small mut">${esc(f.category||'')} · ${esc(R(f.region).name)} ${esc(f.area||'')}${f.price_jpy?' · '+esc(f.price_jpy):''}</div></div>${st(f,S.day)}</summary>
+ <div class="in">${f.why?`<p style="margin:0">${esc(f.why)}</p>`:''}
+ <dl class="kv">${f.what_to_order?`<dt>推荐点</dt><dd>${esc(f.what_to_order)}</dd>`:''}${f.rating?`<dt>评分</dt><dd>${esc(f.rating)}</dd>`:''}${f.cny?`<dt>人民币</dt><dd>${esc(f.cny)}</dd>`:''}${f.booking?`<dt>预约</dt><dd>${esc(f.booking)}</dd>`:''}${f.queue?`<dt>排队</dt><dd>${esc(f.queue)}</dd>`:''}${f.near?`<dt>附近</dt><dd>${esc(f.near)}</dd>`:''}${f.address?`<dt>地址</dt><dd>${esc(f.address)}</dd>`:''}</dl>
+ ${hoursBox(f,'12/31–1/4 营业')}
+ ${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">店铺页面（${esc(host(f.url))}）</a>`:''}</div></details>`;
+}
+function food(){
+ let L=D.food.filter(f=>(S.foodRegion==='all'||f.region===S.foodRegion)&&(!S.openOnly||(f.status&&f.status[S.day]!=='closed')));
+ const sp=D.specialties.filter(x=>S.foodRegion==='all'||x.region===S.foodRegion);
+ return `<section class="band"><div class="wrap"><h2>美食</h2>
+ <p class="mut">先认识当地特色，再挑店。每家店都列了 12/31–1/4 的营业情况，新年休息的会标红。</p>
+ <div class="bar"><label>地区</label>${chipRow('foodRegion',regionOpts('全部'))}</div>
+ <h3 style="margin:26px 0 14px">当地特色</h3>
+ <div class="spec">${sp.map(x=>`<div class="card"><div class="ph">${x.thumb?`<img src="${esc(x.thumb)}" alt="${esc(x.dish)}" loading="lazy">`:`<div class="noimg">${esc(x.dish.slice(0,2))}</div>`}</div><div class="bd"><div class="meta"><span class="tag">${esc(R(x.region).name)}</span></div><h3>${esc(x.dish)} <span class="mut small">${esc(x.ja||'')}</span></h3><p>${esc(x.desc)}</p></div></div>`).join('')}</div>
+ <h3 style="margin:34px 0 14px">餐厅</h3>
+ <div class="bar"><label>看哪天</label>${dayChips()}<button class="chip${S.openOnly?' on':''}" id="openonly">只看这天营业的</button></div>
+ <div class="list">${L.map(foodItem).join('')||'<p>没有符合条件的餐厅。</p>'}</div></div></section>`;
+}
+function shop(){
+ const L=D.shopping.filter(x=>S.shopRegion==='all'||x.region===S.shopRegion);
+ return `<section class="band"><div class="wrap"><h2>购物</h2>
+ <p class="mut">日本百货元旦大多休息，1 月 2 日开始"初卖"和福袋，人会很多。</p>
+ <div class="callout r" style="margin:16px 0"><b>2026 年 11 月起退税方式变了</b><p style="margin:6px 0 0">现在买东西先付含税价，店里登记护照；离境那天在机场海关核验商品后才退税，而且要在值机托运之前办。退税的东西不能在日本拆开用掉，要随身带走。1 月 4 日去机场请比平时再早 30–60 分钟。<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">观光厅说明</a> · <a href="https://www.narita-airport.jp/en/news/refund/" target="_blank" rel="noopener">成田机场公告</a></p></div>
+ <div class="bar"><label>地区</label>${chipRow('shopRegion',regionOpts('全部'))}</div>
+ <div class="bar"><label>看哪天</label>${dayChips()}</div>
+ <div class="list">${L.map(x=>`<details class="item"><summary><div><b>${esc(x.name)}</b><div class="small mut">${esc(R(x.region).name)} ${esc(x.area||'')}</div></div>${st(x,S.day)}</summary><div class="in"><dl class="kv"><dt>买什么</dt><dd>${esc(x.what||'')}</dd>${x.note?`<dt>提醒</dt><dd>${esc(x.note)}</dd>`:''}</dl>${hoursBox(x,'12/31–1/4 营业')}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">官网（${esc(host(x.url))}）</a>`:''}</div></details>`).join('')}</div></div></section>`;
+}
+function countdown(){
+ const L=D.countdown.filter(e=>S.evRegion==='all'||e.region===S.evRegion);
+ return `<section class="band"><div class="wrap"><h2>跨年夜怎么过</h2>
+ <div class="callout r" style="margin:18px 0"><b>${esc(D.cdpick.t)}</b><p style="margin:6px 0 0">${esc(D.cdpick.d)}</p></div>
+ <div class="bar"><label>地区</label>${chipRow('evRegion',[['all','全部'],...D.regions.filter(r=>D.countdown.some(e=>e.region===r.id)).map(r=>[r.id,r.name])])}</div>
+ <div class="two">${L.map(e=>`<div class="ev" id="ev-${esc(e.id)}"><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(R(e.region).name)}</span>${e.rec?`<span class="tag tier">推荐</span>`:''}</div><h3>${esc(e.name)}</h3>
+ <dl class="kv"><dt>时间</dt><dd>${esc(e.time||'')}</dd><dt>费用</dt><dd>${e.price_jpy?yen(e.price_jpy):(e.price_text?esc(e.price_text):'免费')}</dd><dt>预约</dt><dd>${esc(e.booking||'')}</dd><dt>散场交通</dt><dd>${esc(e.transport||'')}</dd></dl>
+ <p style="margin:4px 0 0">${esc(e.what)}</p><div class="links small">${linkList(e.refs)}</div></div>`).join('')}</div></div></section>`;
+}
+function route(){
+ const r=D.routes.find(x=>x.id===S.route)||D.routes[0];
+ return `<section class="band"><div class="wrap"><h2>两条五日路线</h2>
+ <p class="mut">12/31 最晚中午落地，1/4 傍晚去机场。每一站都自动对照当天营业时间，有冲突会标红。时间是给走路、候车和拍照留的预算。</p>
+ <div class="rhead" style="margin-top:18px">${D.routes.map(x=>`<button class="rsum${x.id===r.id?' on':''}" data-route="${x.id}"><b>${esc(x.name)}</b><span class="small">${esc(x.verdict)}</span></button>`).join('')}</div>
+ <div class="two" style="margin-top:18px"><div class="callout"><b>优点</b>${ul(r.pros)}</div><div class="callout r"><b>代价</b>${ul(r.cons)}</div></div>
+ ${r.days.map(d=>`<div class="day"><div class="dayh"><span class="dt">${esc(d.date)}</span><b>${WK[d.date]||''} · ${esc(d.title)}</b><span class="mut small">住 ${esc(d.stay||'')}</span></div>
+ ${d.note?`<p class="mut small" style="margin:10px 0 0">${esc(d.note)}</p>`:''}
+ <ol class="tl">${d.items.map(it=>{const s=it.spot&&D.spots.find(x=>x.id===it.spot),f=it.food&&D.food.find(x=>x.id===it.food);
+ const chk=o=>{if(!o)return'';const stt=o.status&&o.status[d.date];return stt==='closed'?`<div class="alert">注意：${esc(o.name)} 在 ${d.date} 标记为休息（${esc((o.hours||{})[d.date]||'')}）</div>`:`<div class="small mut" style="margin-top:4px">${d.date} 营业：${esc((o.hours||{})[d.date]||'未确认')}</div>`};
+ return `<li><div class="t"><span class="k ${esc(it.kind||'')}"></span>${esc(it.t)}</div><div><div class="w">${esc(it.what)}</div>${it.note?`<div class="n">${esc(it.note)}</div>`:''}${chk(s)}${chk(f)}<div class="x">${s?`<a class="lk" href="#spot-${esc(s.id)}">景点详情 →</a>`:''}${f?`<a class="lk" href="#food" data-openfood="${esc(f.id)}">${esc(f.name)} →</a>`:''}${it.ev?`<a class="lk" href="#countdown">跨年活动 →</a>`:''}</div></div></li>`}).join('')}</ol></div>`).join('')}
+ </div></section>`;
+}
+function offBox(){
+ if(!window.OFFLINE||!('caches' in window))return'';
+ return `<div class="callout" id="offbox" style="margin-top:18px"><b>离线使用</b><p style="margin:6px 0 10px">打开过一次后，页面、文字和缩略图已经存在手机里，没网也能看。景点大图默认看到才下载；出发前连着 Wi-Fi 点下面的按钮，可以把全部大图（约 ${window.OFFLINE_MB||10} MB）一次存好。iPhone 用 Safari 打开后点「分享 → 添加到主屏幕」，用起来像一个 App。</p><button class="chip" id="offdl">下载全部大图，离线可看</button> <span class="small mut" id="offst"></span></div>`;
+}
+async function offDownload(){
+ const st=$('#offst'),urls=[...new Set([...D.spots,...D.food,...D.specialties].map(x=>x.img).filter(Boolean))];
+ const c=await caches.open('jp-img');let k=0,fail=0;
+ for(const u of urls){try{if(!(await c.match(u))){const r=await fetch(u);if(r.ok)await c.put(u,r);else fail++}}catch(e){fail++}k++;st.textContent=`${k} / ${urls.length}`}
+ st.textContent=fail?`完成，${fail} 张失败，可再点一次重试`:`全部 ${urls.length} 张已存好，可以离线查看`;
+}
+function tips(){
+ return `<section class="band"><div class="wrap"><h2>实用信息</h2>${offBox()}
+ <div class="two" style="margin-top:18px">${D.tips.map(t=>`<div class="box"><h4>${esc(t.t)}</h4>${ul(t.items)}</div>`).join('')}</div>
+ <h3 style="margin:34px 0 14px">用得上的日语</h3>
+ <div class="phr">${D.phrases.map(p=>`<div><b>${esc(p.ja)}</b><span class="mut small">${esc(p.kana)}</span><br>${esc(p.zh)}</div>`).join('')}</div>
+ ${D.regions.map(r=>r.tips&&r.tips.length?`<h3 style="margin:34px 0 10px">${esc(r.name)}</h3>${r.getting_there?`<p><b>怎么去：</b>${esc(r.getting_there)}</p>`:''}${r.weather?`<p><b>天气：</b>${esc(r.weather)}</p>`:''}<div class="prose">${ul(r.tips)}</div>`:'').join('')}
+ </div></section>`;
+}
+function render(){
+ const h=location.hash.slice(1)||'home';
+ let v=h.startsWith('spot-')?'spots':h;
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ const app=$('#app');
+ app.innerHTML=h.startsWith('spot-')?spot(h.slice(5)):({home,spots,route,countdown,food,shop,tips}[h]||home)();
+ const t=document.title.split(' · ')[0];
+}
+function rerender(keepScroll){const y=scrollY;render();if(keepScroll)scrollTo(0,y)}
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-fav]');if(f){e.preventDefault();const id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();rerender(true);return}
+ const c=e.target.closest('.chip[data-k]');if(c){S[c.dataset.k]=c.dataset.v;save();rerender(true);return}
+ const m=e.target.closest('[data-map]');if(m){S.route=m.dataset.map;save();rerender(true);return}
+ const r=e.target.closest('[data-route]');if(r){S.route=r.dataset.route;save();rerender(true);return}
+ const g=e.target.closest('[data-reg]');if(g){S.region=g.dataset.reg;S.tier='all';save()}
+ if(e.target.id==='favonly'){S.fav=!S.fav;rerender(true)}
+ if(e.target.id==='openonly'){S.openOnly=!S.openOnly;rerender(true)}
+});
+document.addEventListener('click',e=>{if(e.target.id==='offdl'){e.target.disabled=true;offDownload().finally(()=>e.target.disabled=false)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;rerender(true);const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+(async()=>{
+ try{
+  const res=await fetch('data.json');const rd=res.body.getReader();let n=0;const parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#prog').textContent=` ${Math.round(n/1024)} KB`}
+  const buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  D=JSON.parse(new TextDecoder().decode(buf));
+  $('#ratefoot').textContent=`${D.meta.rate_date} 中间价 100 日元 = ${(D.meta.rate*100).toFixed(4)} 元人民币`;
+  render();
+ }catch(err){$('#app').innerHTML='<div id="load">数据加载失败，请刷新重试。</div>'}
+})();
+}
+</script>
+<script>window.OFFLINE=1;window.OFFLINE_MB=12;if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
