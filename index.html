@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="日本跨年">
 <link rel="preload" href="data.json" as="fetch" crossorigin>
 
-<meta name="claude:search" content="一份大阪、京都、东京和镰仓、富士山的冬季跨年旅行指南。可以按城市和优先级浏览景点详情、逐日营业时间、门票与拍照机位，比较两条五日路线，查看跨年活动、美食和购物安排。白底、朱红与靛蓝配色，首页是一张标出路线的日本地图，类似旅行杂志和攻略手册。">
+<meta name="claude:search" content="一份京都跨年、富士山温泉看日出、镰仓和东京的冬季旅行指南。有逐日行程、住宿比较、富士山交通与日出方案、景点详情和逐日营业时间、跨年活动、美食与 omakase、购物安排。白底、朱红与靛蓝配色，首页是一张标出路线的日本地图，类似旅行杂志和攻略手册。">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1422);--ink:light-dark(#17181c,#eef0f6);--mut:light-dark(#5b606c,#a6adbf);
@@ -127,6 +127,7 @@ input[type=search]{font-size:16px;padding:10px 14px;border-radius:10px;border:1p
 .alert{background:var(--redbg);color:var(--red);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:6px}
 .callout{background:var(--indbg);border-radius:12px;padding:18px 20px}
 .callout.r{background:var(--redbg)}
+.rs{display:grid;grid-template-columns:168px minmax(0,1fr);gap:14px;margin-top:8px;align-items:start}.rs:not(:has(img)){grid-template-columns:minmax(0,1fr)}.rs img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}.rs p{margin:0 0 6px;font-size:15px}.rs summary{cursor:pointer;color:var(--ind);font-size:14px;padding:6px 0}
 /* food & lists */
 .list{display:grid;gap:12px}
 details.item{border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -146,18 +147,18 @@ details.item .in{padding:0 16px 16px;display:grid;gap:10px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 #load{padding:60px 16px;text-align:center;color:var(--mut)}
 @media(max-width:860px){.hero .wrap,.dgrid,.rhead{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
-@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{font-weight:700;color:var(--ink)}}
+@media(max-width:600px){.rs{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{font-weight:700;color:var(--ink)}}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style>
 </head>
 <body>
 <header><div class="top"><a class="brand" href="#home"><i></i><span>日本跨年旅行指南</span></a>
 <nav class="scroll" id="nav">
-<a href="#home">总览</a><a href="#spots">景点</a><a href="#route">路线</a><a href="#countdown">跨年</a><a href="#food">美食</a><a href="#shop">购物</a><a href="#tips">实用</a>
+<a href="#home">总览</a><a href="#route">行程</a><a href="#countdown">京都跨年</a><a href="#fuji">富士山</a><a href="#stay">住宿</a><a href="#spots">景点</a><a href="#food">美食</a><a href="#shop">购物</a><a href="#tips">实用</a>
 </nav></div></header>
 <main id="app"><div id="load">正在加载指南数据<span id="prog"></span>…</div></main>
 <footer class="band"><div class="wrap">
-<p>营业时间、票价和活动安排按 2026 年 12 月中旬检索到的官方公告整理，每条附来源。新年期间临时调整很常见，出发前请再点来源链接确认。文中所有“元”都指人民币，按 <span id="ratefoot"></span> 换算，四舍五入，实际刷卡金额会略有差别。</p>
+<p>营业时间、票价、余房和活动安排按 2026 年 12 月中旬和 12 月 25 日检索到的公告与预订页面整理，每条附来源。新年期间临时调整很常见，出发前请再点来源链接确认。文中所有“元”都指人民币，按 <span id="ratefoot"></span> 换算，四舍五入，实际刷卡金额会略有差别。</p>
 <p>照片均为景点实景，来自 Wikimedia Commons 或 Unsplash 的开放授权图片，作者与许可标在每张图的右下角。</p>
 </div></footer>
 <script>
@@ -165,15 +166,16 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D=null;
-const S={region:'all',tier:'all',day:'12/31',q:'',fav:false,route:'B',foodRegion:'all',openOnly:false,shopRegion:'all',evRegion:'all'};
+const S={region:'all',tier:'all',day:'12/31',q:'',fav:false,route:'main',stayRegion:'kyoto',foodRegion:'all',openOnly:false,shopRegion:'all',evRegion:'all'};
 let favs=[];
 try{favs=JSON.parse(localStorage.getItem('jp-favs')||'[]')}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('jp-state')||'{}');Object.assign(S,s,{q:''})}catch(e){}
 const save=()=>{try{localStorage.setItem('jp-favs',JSON.stringify(favs));localStorage.setItem('jp-state',JSON.stringify({region:S.region,tier:S.tier,day:S.day,route:S.route}))}catch(e){}};
-const WK={'12/30':'周三','12/31':'周四','1/1':'周五','1/2':'周六','1/3':'周日','1/4':'周一','1/5':'周二'};
+const WK={'12/30':'周三','12/31':'周四','1/1':'周五','1/2':'周六','1/3':'周日','1/4':'周一','1/5':'周二','1/6':'周三','1/7':'周四'};
 const yen=j=>{if(j==null||j==='')return'';const n=Number(j);if(!n)return'免费';return `${n.toLocaleString()} 日元（约 ${Math.round(n*D.meta.rate).toLocaleString()} 元）`};
 const stTxt={open:'营业',closed:'休息',part:'部分开放',unk:'待确认'};
-const st=(o,d)=>{const s=(o.status&&o.status[d])||'unk';return `<span class="st ${s}">${stTxt[s]}</span>`};
+const rdays=o=>(D.regions.find(r=>r.id===o.region)||{}).days||D.days;
+const st=(o,d)=>{if(!rdays(o).includes(d))return'';const s=(o.status&&o.status[d])||'unk';return `<span class="st ${s}">${stTxt[s]}</span>`};
 const R=id=>D.regions.find(r=>r.id===id)||{name:id};
 const img=(o,cls)=>o.thumb?`<img src="${esc(o.thumb)}" alt="${esc(o.name)}" loading="lazy">`:`<div class="noimg">${esc((o.name||'').slice(0,2))}</div>`;
 const chipRow=(key,opts)=>`<div class="chips" role="group">${opts.map(([v,l])=>`<button class="chip${S[key]===v?' on':''}" data-k="${key}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
@@ -183,12 +185,12 @@ const regionOpts=(all)=>[['all',all],...D.regions.map(r=>[r.id,r.name])];
 function home(){
  const sTop=D.spots.filter(s=>s.tier==='S');
  return `<section class="band hero"><div class="wrap">
- <div><h1>大阪、京都、东京<br>跨年五日</h1>
- <p>2026 年 12 月 31 日到 2027 年 1 月 4 日。三座城市加镰仓和富士山两个一日游，${D.spots.length} 个景点、${D.food.length} 家餐厅、${D.shopping.length} 处购物点，逐日核对新年营业。</p>
+ <div><h1>${D.hero.title}</h1>
+ <p>${esc(D.hero.sub)}</p>
  <div class="keys">${D.picks.map((k,i)=>`<div class="key"><div class="n">${i+1}</div><div><b>${esc(k.t)}</b><span>${esc(k.d)}</span></div></div>`).join('')}</div></div>
- <div class="mapbox"><div class="mapctl">${D.routes.map(r=>`<button data-map="${r.id}" class="${S.route===r.id?'on':''}">${esc(r.short)}</button>`).join('')}</div>${mapSvg()}</div>
+ <div class="mapbox"><div class="mapctl">${D.routes.length<2?'':D.routes.map(r=>`<button data-map="${r.id}" class="${S.route===r.id?'on':''}">${esc(r.short)}</button>`).join('')}</div>${mapSvg()}</div>
  </div></section>
- <section class="band"><div class="wrap"><h2>五个目的地</h2><p class="mut">点进去看该地区的全部景点。</p>
+ <section class="band"><div class="wrap"><h2>每天去哪</h2><div class="list" style="margin:16px 0 40px">${D.routes[0].days.map(d=>`<a class="box" href="#route" style="text-decoration:none;color:inherit;display:block"><b>${esc(d.date)} ${WK[d.date]||''}　${esc(d.title)}</b><div class="small mut" style="margin-top:4px">${esc([...new Set(d.items.map(i=>i.spot&&(D.spots.find(s=>s.id===i.spot)||{}).name).filter(Boolean))].join('、'))}</div><div class="small mut">住：${esc(d.stay)}</div></a>`).join('')}</div><h2>四个目的地</h2><p class="mut">点进去看该地区的全部景点。</p>
  <div class="regions">${D.regions.map(r=>`<a class="region" href="#spots" data-reg="${r.id}">${r.thumb?`<img src="${esc(r.thumb)}" alt="" loading="lazy">`:''}<div><h3>${esc(r.name)}</h3><span>${esc(r.tag)} · ${D.spots.filter(s=>s.region===r.id).length} 个景点</span></div></a>`).join('')}</div></div></section>
  <section class="band" style="background:var(--soft)"><div class="wrap"><h2>第一次去，这些是 S 级必去</h2><p class="mut">按外国游客到访率、日本特色和拍照价值综合评出。</p>
  <div class="grid">${sTop.map(card).join('')}</div></div></section>`;
@@ -226,7 +228,7 @@ function spots(){
  <div class="grid">${L.map(card).join('')||'<p>没有符合条件的景点。</p>'}</div></div></section>`;
 }
 function hoursBox(o,title){
- return `<div class="box"><h4>${title||'新年营业时间'}</h4><div class="hrs">${D.days.map(d=>`<div class="hr${d===S.day?' sel':''}"><span class="d">${d} ${WK[d]}</span><span>${st(o,d)} ${esc((o.hours||{})[d]||'未确认')}</span></div>`).join('')}</div>${o.hours_source?`<p class="small mut" style="margin:10px 0 0">来源：<a href="${esc(o.hours_source)}" target="_blank" rel="noopener">${esc(host(o.hours_source))}</a></p>`:''}</div>`;
+ return `<div class="box"><h4>${title||'新年营业时间'}</h4><div class="hrs">${rdays(o).map(d=>`<div class="hr${d===S.day?' sel':''}"><span class="d">${d} ${WK[d]}</span><span>${st(o,d)} ${esc((o.hours||{})[d]||'未确认')}</span></div>`).join('')}</div>${o.latest?`<p class="small" style="margin:10px 0 0"><b>最新：</b>${esc(o.latest)}</p>`:''}${o.hours_source?`<p class="small mut" style="margin:10px 0 0">来源：<a href="${esc(o.hours_source)}" target="_blank" rel="noopener">${esc(host(o.hours_source))}</a></p>`:''}</div>`;
 }
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const linkList=L=>(L||[]).filter(x=>x&&x.url).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||host(x.url))}</a>`).join('');
@@ -267,14 +269,14 @@ function foodItem(f){
  return `<details class="item"><summary><div><b>${esc(f.name)}</b> <span class="mut small">${esc(f.name_ja||'')}</span><div class="small mut">${esc(f.category||'')} · ${esc(R(f.region).name)} ${esc(f.area||'')}${f.price_jpy?' · '+esc(f.price_jpy):''}</div></div>${st(f,S.day)}</summary>
  <div class="in">${f.why?`<p style="margin:0">${esc(f.why)}</p>`:''}
  <dl class="kv">${f.what_to_order?`<dt>推荐点</dt><dd>${esc(f.what_to_order)}</dd>`:''}${f.rating?`<dt>评分</dt><dd>${esc(f.rating)}</dd>`:''}${f.cny?`<dt>人民币</dt><dd>${esc(f.cny)}</dd>`:''}${f.booking?`<dt>预约</dt><dd>${esc(f.booking)}</dd>`:''}${f.queue?`<dt>排队</dt><dd>${esc(f.queue)}</dd>`:''}${f.near?`<dt>附近</dt><dd>${esc(f.near)}</dd>`:''}${f.address?`<dt>地址</dt><dd>${esc(f.address)}</dd>`:''}</dl>
- ${hoursBox(f,'12/31–1/4 营业')}
+ ${hoursBox(f,'行程期间营业')}
  ${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">店铺页面（${esc(host(f.url))}）</a>`:''}</div></details>`;
 }
 function food(){
  let L=D.food.filter(f=>(S.foodRegion==='all'||f.region===S.foodRegion)&&(!S.openOnly||(f.status&&f.status[S.day]!=='closed')));
  const sp=D.specialties.filter(x=>S.foodRegion==='all'||x.region===S.foodRegion);
  return `<section class="band"><div class="wrap"><h2>美食</h2>
- <p class="mut">先认识当地特色，再挑店。每家店都列了 12/31–1/4 的营业情况，新年休息的会标红。</p>
+ <p class="mut">先认识当地特色，再挑店。每家店只列你们在那座城市的几天营业情况，休息的标红。</p>${D.omakase_advice?`<div class="callout r" style="margin:16px 0"><b>omakase 怎么安排</b><p style="margin:6px 0 0">${esc(D.omakase_advice)}</p></div>`:''}
  <div class="bar"><label>地区</label>${chipRow('foodRegion',regionOpts('全部'))}</div>
  <h3 style="margin:26px 0 14px">当地特色</h3>
  <div class="spec">${sp.map(x=>`<div class="card"><div class="ph">${x.thumb?`<img src="${esc(x.thumb)}" alt="${esc(x.dish)}" loading="lazy">`:`<div class="noimg">${esc(x.dish.slice(0,2))}</div>`}</div><div class="bd"><div class="meta"><span class="tag">${esc(R(x.region).name)}</span></div><h3>${esc(x.dish)} <span class="mut small">${esc(x.ja||'')}</span></h3><p>${esc(x.desc)}</p></div></div>`).join('')}</div>
@@ -285,11 +287,11 @@ function food(){
 function shop(){
  const L=D.shopping.filter(x=>S.shopRegion==='all'||x.region===S.shopRegion);
  return `<section class="band"><div class="wrap"><h2>购物</h2>
- <p class="mut">日本百货元旦大多休息，1 月 2 日开始"初卖"和福袋，人会很多。</p>
- <div class="callout r" style="margin:16px 0"><b>2026 年 11 月起退税方式变了</b><p style="margin:6px 0 0">现在买东西先付含税价，店里登记护照；离境那天在机场海关核验商品后才退税，而且要在值机托运之前办。退税的东西不能在日本拆开用掉，要随身带走。1 月 4 日去机场请比平时再早 30–60 分钟。<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">观光厅说明</a> · <a href="https://www.narita-airport.jp/en/news/refund/" target="_blank" rel="noopener">成田机场公告</a></p></div>
+ <p class="mut">日本百货元旦大多休息，1 月 2 日起陆续“初卖”和卖福袋，人会很多。京都只有 12/31、1/2 上午能逛，大采购放在东京。</p>
+ <div class="callout r" style="margin:16px 0"><b>2026 年 11 月起退税方式变了</b><p style="margin:6px 0 0">现在买东西先付含税价，店里登记护照；离境那天在机场海关核验商品后才退税，而且要在值机托运之前办。退税的东西不能在日本拆开用掉，要随身带走。回国当天请比平时再早 30–60 分钟到机场。<a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">观光厅说明</a> · <a href="https://www.narita-airport.jp/en/news/refund/" target="_blank" rel="noopener">成田机场公告</a></p></div>
  <div class="bar"><label>地区</label>${chipRow('shopRegion',regionOpts('全部'))}</div>
  <div class="bar"><label>看哪天</label>${dayChips()}</div>
- <div class="list">${L.map(x=>`<details class="item"><summary><div><b>${esc(x.name)}</b><div class="small mut">${esc(R(x.region).name)} ${esc(x.area||'')}</div></div>${st(x,S.day)}</summary><div class="in"><dl class="kv"><dt>买什么</dt><dd>${esc(x.what||'')}</dd>${x.note?`<dt>提醒</dt><dd>${esc(x.note)}</dd>`:''}</dl>${hoursBox(x,'12/31–1/4 营业')}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">官网（${esc(host(x.url))}）</a>`:''}</div></details>`).join('')}</div></div></section>`;
+ <div class="list">${L.map(x=>`<details class="item"><summary><div><b>${esc(x.name)}</b><div class="small mut">${esc(R(x.region).name)} ${esc(x.area||'')}</div></div>${st(x,S.day)}</summary><div class="in"><dl class="kv"><dt>买什么</dt><dd>${esc(x.what||'')}</dd>${x.note?`<dt>提醒</dt><dd>${esc(x.note)}</dd>`:''}</dl>${hoursBox(x,'行程期间营业')}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">官网（${esc(host(x.url))}）</a>`:''}</div></details>`).join('')}</div></div></section>`;
 }
 function countdown(){
  const L=D.countdown.filter(e=>S.evRegion==='all'||e.region===S.evRegion);
@@ -302,15 +304,61 @@ function countdown(){
 }
 function route(){
  const r=D.routes.find(x=>x.id===S.route)||D.routes[0];
- return `<section class="band"><div class="wrap"><h2>两条五日路线</h2>
- <p class="mut">12/31 最晚中午落地，1/4 傍晚去机场。每一站都自动对照当天营业时间，有冲突会标红。时间是给走路、候车和拍照留的预算。</p>
- <div class="rhead" style="margin-top:18px">${D.routes.map(x=>`<button class="rsum${x.id===r.id?' on':''}" data-route="${x.id}"><b>${esc(x.name)}</b><span class="small">${esc(x.verdict)}</span></button>`).join('')}</div>
- <div class="two" style="margin-top:18px"><div class="callout"><b>优点</b>${ul(r.pros)}</div><div class="callout r"><b>代价</b>${ul(r.cons)}</div></div>
+ return `<section class="band"><div class="wrap"><h2>${esc(r.name)}</h2>
+ <p class="mut">${esc(r.verdict)}每一站都自动对照当天营业时间，有冲突会标红。时间是给走路、候车和拍照留的预算。</p>
+ ${r.urgent&&r.urgent.length?`<div class="callout r" style="margin:18px 0"><b>现在就要订的</b>${ul(r.urgent)}</div>`:''}
+ <div class="rhead" style="margin-top:18px">${D.routes.length<2?'':D.routes.map(x=>`<button class="rsum${x.id===r.id?' on':''}" data-route="${x.id}"><b>${esc(x.name)}</b><span class="small">${esc(x.verdict)}</span></button>`).join('')}</div>
+ ${r.pros&&r.pros.length?`<div class="two" style="margin-top:18px"><div class="callout"><b>为什么这样排</b>${ul(r.pros)}</div><div class="callout r"><b>要注意</b>${ul(r.cons)}</div></div>`:''}
  ${r.days.map(d=>`<div class="day"><div class="dayh"><span class="dt">${esc(d.date)}</span><b>${WK[d.date]||''} · ${esc(d.title)}</b><span class="mut small">住 ${esc(d.stay||'')}</span></div>
  ${d.note?`<p class="mut small" style="margin:10px 0 0">${esc(d.note)}</p>`:''}
  <ol class="tl">${d.items.map(it=>{const s=it.spot&&D.spots.find(x=>x.id===it.spot),f=it.food&&D.food.find(x=>x.id===it.food);
  const chk=o=>{if(!o)return'';const stt=o.status&&o.status[d.date];return stt==='closed'?`<div class="alert">注意：${esc(o.name)} 在 ${d.date} 标记为休息（${esc((o.hours||{})[d.date]||'')}）</div>`:`<div class="small mut" style="margin-top:4px">${d.date} 营业：${esc((o.hours||{})[d.date]||'未确认')}</div>`};
- return `<li><div class="t"><span class="k ${esc(it.kind||'')}"></span>${esc(it.t)}</div><div><div class="w">${esc(it.what)}</div>${it.note?`<div class="n">${esc(it.note)}</div>`:''}${chk(s)}${chk(f)}<div class="x">${s?`<a class="lk" href="#spot-${esc(s.id)}">景点详情 →</a>`:''}${f?`<a class="lk" href="#food" data-openfood="${esc(f.id)}">${esc(f.name)} →</a>`:''}${it.ev?`<a class="lk" href="#countdown">跨年活动 →</a>`:''}</div></div></li>`}).join('')}</ol></div>`).join('')}
+ return `<li><div class="t"><span class="k ${esc(it.kind||'')}"></span>${esc(it.t)}</div><div><div class="w">${esc(it.what)}</div>${it.note?`<div class="n">${esc(it.note)}</div>`:''}${s?`<div class="rs">${s.thumb?`<a href="#spot-${esc(s.id)}"><img src="${esc(s.thumb)}" alt="${esc(s.name)}" loading="lazy"></a>`:''}<div><p>${esc(s.lede)}</p><details><summary>这里是什么、怎么逛</summary>${String(s.intro||'').split(/\n+/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}${s.route?`<p><b>怎么逛：</b>${esc(s.route)}</p>`:''}${s.access?`<p><b>交通：</b>${esc(s.access)}</p>`:''}</details></div></div>`:''}${f&&f.why?`<p class="n">${esc(f.why)}${f.what_to_order?` 推荐点：${esc(f.what_to_order)}`:''}</p>`:''}${chk(s)}${chk(f)}<div class="x">${s?`<a class="lk" href="#spot-${esc(s.id)}">景点详情 →</a>`:''}${f?`<a class="lk" href="#food" data-openfood="${esc(f.id)}">${esc(f.name)} →</a>`:''}${it.hotel?`<a class="lk" href="#stay">住宿比较 →</a>`:''}${it.fuji?`<a class="lk" href="#fuji">富士山交通与日出 →</a>`:''}${it.ev?`<a class="lk" href="#countdown">跨年活动 →</a>`:''}</div></div></li>`}).join('')}</ol></div>`).join('')}
+ </div></section>`;
+}
+const jp=v=>typeof v==='number'?(v?yen(v):''):esc(v||'');
+function trans(L){
+ return `<div class="list">${(L||[]).map(t=>`<details class="item"${t.recommend?' open':''}><summary><div><b>${esc(t.name)}</b>${t.recommend?' <span class="tag tier">推荐</span>':''}<div class="small mut">${esc(t.total_time||'')}${t.total_jpy?' · 每人 '+jp(t.total_jpy):''}</div></div></summary><div class="in">
+ ${t.legs&&t.legs.length?`<ol class="tl" style="margin:0">${t.legs.map(l=>`<li><div class="t">${esc(l.t||'')}</div><div><div class="w">${esc(l.from||'')} → ${esc(l.to||'')}</div><div class="n">${esc(l.by||'')}${l.dur?' · '+esc(l.dur):''}${l.jpy?' · '+jp(l.jpy):''}</div></div></li>`).join('')}</ol>`:''}
+ <dl class="kv">${t.options?`<dt>可选班次</dt><dd style="white-space:pre-line">${esc(t.options)}</dd>`:''}${t.how_to_book?`<dt>怎么订</dt><dd>${esc(t.how_to_book)}</dd>`:''}${t.total_note||t.note?`<dt>票价说明</dt><dd>${esc(t.total_note||t.note)}</dd>`:''}${t.seat_status?`<dt>座位</dt><dd>${esc(t.seat_status)}</dd>`:''}${t.pros?`<dt>好处</dt><dd>${esc([].concat(t.pros).join('；'))}</dd>`:''}${t.cons?`<dt>缺点</dt><dd>${esc([].concat(t.cons).join('；'))}</dd>`:''}</dl>
+ <div class="links small">${linkList((t.refs||[]).map(u=>typeof u==='string'?{url:u}:u))}</div></div></details>`).join('')}</div>`;
+}
+const cmp=L=>L&&L.length?`<div class="two">${L.map(a=>`<div class="box"><h4>${esc(a.place)}</h4><p style="margin:0 0 8px">${esc(a.verdict||'')}</p>${a.pros&&a.pros.length?`<p class="small" style="margin:0"><b style="color:var(--ok)">好处</b></p>${ul(a.pros)}`:''}${a.cons&&a.cons.length?`<p class="small" style="margin:0"><b style="color:var(--red)">缺点</b></p>${ul(a.cons)}`:''}</div>`).join('')}</div>`:'';
+const refs=L=>linkList((L||[]).map(u=>typeof u==='string'?{url:u}:u));
+function hotelItem(h){
+ const av=String(h.availability||'未确认');const cls=/满房|售罄|无房/.test(av)?'closed':(/有房|可订|余/.test(av)?'open':'unk');
+ return `<details class="item"><summary><div><b>${esc(h.name)}</b> <span class="mut small">${esc(h.name_ja||'')}</span><div class="small mut">${esc(h.tier||'')} · ${esc(h.area||'')}${h.price_jpy?' · '+esc(h.price_jpy):''}</div></div><span class="st ${cls}">${esc(av.length>8?av.slice(0,8)+'…':av)}</span></summary>
+ <div class="in">${h.why?`<p style="margin:0">${esc(h.why)}</p>`:''}<dl class="kv">
+ ${[['房型','room'],['温泉','onsen'],['看富士山','fuji_view'],['私汤','private_bath'],['纹身','tattoo'],['餐食','meals'],['交通','access'],['价格','price_jpy'],['价格说明','price_note'],['查询日期','dates_checked'],['余房','availability'],['取消','cancel'],['查询时间','checked_at']].filter(([l,k])=>h[k]&&h[k].length!==0).map(([l,k])=>`<dt>${l}</dt><dd>${esc([].concat(h[k]).join('；'))}</dd>`).join('')}</dl>
+ <div class="links small">${h.url?`<a href="${esc(h.url)}" target="_blank" rel="noopener">预订或官网（${esc(host(h.url))}）</a>`:''}${refs(h.refs)}</div></div></details>`;
+}
+function stay(){
+ const regs=D.regions.filter(r=>r.id!=='kamakura');
+ if(!regs.some(r=>r.id===S.stayRegion))S.stayRegion=(regs[0]||{}).id;
+ const L=D.hotels.filter(h=>h.region===S.stayRegion),ord={'经济':0,'中档':1,'高档':2};L.sort((a,b)=>(ord[a.tier]??9)-(ord[b.tier]??9));
+ return `<section class="band"><div class="wrap"><h2>住宿</h2>
+ <p class="mut">余房和价格是 ${esc(D.meta.updated)} 在预订网站上看到的，新年房源变化很快，看中了就尽快订可免费取消的。价格是两人合计。</p>
+ ${D.stayNote?`<div class="callout" style="margin:16px 0">${ul(D.stayNote)}</div>`:''}
+ <div class="bar"><label>城市</label>${chipRow('stayRegion',regs.map(r=>[r.id,r.name]))}</div>
+ ${D.stay[S.stayRegion]?`<h3 style="margin:24px 0 12px">住哪一片</h3>${cmp(D.stay[S.stayRegion])}`:''}
+ ${S.stayRegion==='fuji'&&D.fuji.base_compare?`<h3 style="margin:24px 0 12px">住哪一片</h3>${cmp(D.fuji.base_compare)}`:''}
+ <h3 style="margin:28px 0 12px">酒店和旅馆</h3><div class="list">${L.map(hotelItem).join('')||'<p>这座城市的酒店还在核对余房，先看上面的选区建议。</p>'}</div></div></section>`;
+}
+function fuji(){
+ const F=D.fuji||{},T=D.transport||{},sr=F.sunrise||{};
+ return `<section class="band"><div class="wrap"><h2>富士山：泡温泉、看日出</h2>
+ ${F.summary?`<div class="callout r" style="margin:16px 0"><b>结论</b><p style="margin:6px 0 0">${esc(F.summary)}</p></div>`:''}
+ ${F.base_compare?`<h3 style="margin:30px 0 12px">住哪一边</h3>${cmp(F.base_compare)}`:''}
+ ${T.kyoto_to_fuji?`<h3 style="margin:30px 0 12px">从京都过去怎么走</h3>${trans(T.kyoto_to_fuji)}`:''}
+ ${sr.spots?`<h3 style="margin:30px 0 8px">看日出</h3><p>${esc(sr.time||'')}</p>${sr.summary?String(sr.summary).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${sr.timeline?`<ol class="tl">${sr.timeline.map(x=>`<li><div class="t">${esc(x.t)}</div><div class="w">${esc(x.what)}</div></li>`).join('')}</ol>`:''}${sr.taxi?`<p><b>叫车：</b>${esc(sr.taxi)}</p>`:''}
+ <div class="two">${sr.spots.map(x=>`<div class="box"><h4>${esc(x.name)} <span class="mut small">${esc(x.name_ja||'')}</span></h4><dl class="kv"><dt>能看到</dt><dd>${esc(x.what_you_see||'')}</dd><dt>怎么去</dt><dd>${esc(x.how_to_get||'')}</dd>${x.tips?`<dt>提醒</dt><dd>${esc(x.tips)}</dd>`:''}</dl><div class="links small">${refs(x.refs)}</div></div>`).join('')}</div>
+ ${sr.plan_b?`<div class="callout" style="margin-top:14px"><b>天气不好怎么办</b><p style="margin:6px 0 0">${esc(sr.plan_b)}</p></div>`:''}`:''}
+ ${F.climb&&F.climb.summary?`<h3 style="margin:30px 0 12px">能不能上富士山</h3><div class="callout r"><p style="margin:0">${esc(F.climb.summary)}</p>${F.climb.fifth_station?`<p style="margin:8px 0 0">${esc(F.climb.fifth_station)}</p>`:''}</div>${F.climb.alternatives?`<p style="margin:14px 0 0"><b>上不了山就这样玩</b></p>${ul(F.climb.alternatives)}`:''}<div class="links small">${refs(F.climb.refs)}</div>`:''}
+ ${F.how_to_play&&F.how_to_play.length?`<h3 style="margin:30px 0 12px">每个地方别人一般怎么玩</h3><div class="two">${F.how_to_play.map(x=>{const s=D.spots.find(y=>y.id===x.spot_id);return `<div class="box">${s&&s.thumb?`<img src="${esc(s.thumb)}" alt="${esc(x.name)}" loading="lazy" style="border-radius:8px;aspect-ratio:3/2;object-fit:cover;width:100%;margin-bottom:12px">`:''}<h4>${esc(x.name)}</h4><p style="margin:0 0 10px">${esc(x.typical)}</p><dl class="kv">${[['花多久','time_needed'],['什么时候去','best_time'],['怎么拍','photo'],['费用','cost_jpy'],['怎么去','from_station'],['可以不去','skip_if'],['别踩坑','common_mistakes']].filter(([l,k])=>x[k]).map(([l,k])=>`<dt>${l}</dt><dd>${esc(x[k])}</dd>`).join('')}</dl>${s?`<a class="small" href="#spot-${esc(s.id)}">详细介绍 →</a>`:''}</div>`}).join('')}</div>`:''}
+ <h3 style="margin:30px 0 12px">温泉旅馆</h3><p class="mut">完整清单和余房在<a href="#stay" data-stay="fuji">住宿页</a>。订不到带温泉的旅馆，就住普通酒店，再去下面的当日温泉。</p>
+ ${F.day_onsen&&F.day_onsen.length?`<div class="list">${F.day_onsen.map(o=>`<details class="item"><summary><div><b>${esc(o.name)}</b> <span class="mut small">${esc(o.name_ja||'')}</span><div class="small mut">当日温泉 · ${esc(o.area||'')}${o.price_jpy?' · '+esc(o.price_jpy):''}</div></div></summary><div class="in"><dl class="kv">${Object.entries(o.hours||{}).map(([d,h])=>`<dt>${esc(d)}</dt><dd>${esc(h)}</dd>`).join('')}${o.fuji_view?`<dt>看富士山</dt><dd>${esc(o.fuji_view)}</dd>`:''}${o.access?`<dt>交通</dt><dd>${esc(o.access)}</dd>`:''}${o.tattoo?`<dt>纹身</dt><dd>${esc(o.tattoo)}</dd>`:''}</dl>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">官网（${esc(host(o.url))}）</a>`:''}</div></details>`).join('')}</div>`:''}
+ ${T.fuji_to_tokyo?`<h3 style="margin:30px 0 12px">从富士山去东京</h3>${trans(T.fuji_to_tokyo)}`:''}
+ <h3 style="margin:30px 0 12px">富士山景点</h3><div class="grid">${D.spots.filter(s=>s.region==='fuji').map(card).join('')}</div>
  </div></section>`;
 }
 function offBox(){
@@ -326,6 +374,7 @@ async function offDownload(){
 function tips(){
  return `<section class="band"><div class="wrap"><h2>实用信息</h2>${offBox()}
  <div class="two" style="margin-top:18px">${D.tips.map(t=>`<div class="box"><h4>${esc(t.t)}</h4>${ul(t.items)}</div>`).join('')}</div>
+ ${(D.transport||{}).kix_to_kyoto?`<h3 style="margin:34px 0 14px">关西机场到京都</h3>${trans(D.transport.kix_to_kyoto)}`:''}
  <h3 style="margin:34px 0 14px">用得上的日语</h3>
  <div class="phr">${D.phrases.map(p=>`<div><b>${esc(p.ja)}</b><span class="mut small">${esc(p.kana)}</span><br>${esc(p.zh)}</div>`).join('')}</div>
  ${D.regions.map(r=>r.tips&&r.tips.length?`<h3 style="margin:34px 0 10px">${esc(r.name)}</h3>${r.getting_there?`<p><b>怎么去：</b>${esc(r.getting_there)}</p>`:''}${r.weather?`<p><b>天气：</b>${esc(r.weather)}</p>`:''}<div class="prose">${ul(r.tips)}</div>`:'').join('')}
@@ -336,7 +385,7 @@ function render(){
  let v=h.startsWith('spot-')?'spots':h;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  const app=$('#app');
- app.innerHTML=h.startsWith('spot-')?spot(h.slice(5)):({home,spots,route,countdown,food,shop,tips}[h]||home)();
+ app.innerHTML=h.startsWith('spot-')?spot(h.slice(5)):({home,spots,route,countdown,food,shop,tips,stay,fuji}[h]||home)();
  const t=document.title.split(' · ')[0];
 }
 function rerender(keepScroll){const y=scrollY;render();if(keepScroll)scrollTo(0,y)}
@@ -345,6 +394,7 @@ document.addEventListener('click',e=>{
  const c=e.target.closest('.chip[data-k]');if(c){S[c.dataset.k]=c.dataset.v;save();rerender(true);return}
  const m=e.target.closest('[data-map]');if(m){S.route=m.dataset.map;save();rerender(true);return}
  const r=e.target.closest('[data-route]');if(r){S.route=r.dataset.route;save();rerender(true);return}
+ const sy=e.target.closest('[data-stay]');if(sy){S.stayRegion=sy.dataset.stay}
  const g=e.target.closest('[data-reg]');if(g){S.region=g.dataset.reg;S.tier='all';save()}
  if(e.target.id==='favonly'){S.fav=!S.fav;rerender(true)}
  if(e.target.id==='openonly'){S.openOnly=!S.openOnly;rerender(true)}
@@ -364,6 +414,6 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 })();
 }
 </script>
-<script>window.OFFLINE=1;window.OFFLINE_MB=12;if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>window.OFFLINE=1;window.OFFLINE_MB=9;if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
